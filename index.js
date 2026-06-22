@@ -1,8 +1,7 @@
-// TODO (Estudiante): Configurar e inicializar Sentry Node SDK para la observabilidad ANTES de importar Express o cualquier otra librería.
-// Pistas:
-// const Sentry = require('@sentry/node');
-// Sentry.init({ dsn: process.env.SENTRY_DSN, tracesSampleRate: 1.0 });
+// PRIMERA LÍNEA: inicializa Sentry antes de Express y de cualquier otro módulo.
+require('./src/instrument');
 
+const Sentry = require('@sentry/node');
 require('dotenv').config();
 const express = require('express');
 const routes = require('./src/routes');
@@ -25,8 +24,12 @@ app.get('/', (req, res) => {
   });
 });
 
-// Manejo centralizado de excepciones y reporte a Sentry
-// TODO (Estudiante): Integrar el middleware de errores de Sentry: Sentry.setupExpressErrorHandler(app);
+// El manejador de errores de Sentry va DESPUÉS de todas las rutas y ANTES de
+// los middlewares de error personalizados. Reporta a la nube los errores
+// OPERACIONALES (500) que se propagan sin manejar.
+Sentry.setupExpressErrorHandler(app);
+
+// Manejo centralizado de excepciones (después de Sentry).
 app.use((err, req, res, next) => {
   console.error('[SERVER ERROR]:', err);
   res.status(500).json({
