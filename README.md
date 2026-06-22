@@ -75,20 +75,19 @@ Controller ──depende de──▶ TransactionService ──depende de──�
   HTTP y verifica de forma **autónoma** con la llave pública (cada microservicio
   valida por sí mismo, sin estado compartido).
 
-### Evidencias Postman
+### Evidencias Insomnia
 
 **Token RS256 generado (`POST /v1/auth/login`):**
 
-<!-- Reemplaza por tu captura -->
-![Token generado](docs/01-postman-token.png)
+![Token generado](docs/01-token.png)
 
 **Acceso válido (200) con Bearer Token:**
 
-![Acceso válido](docs/02-postman-acceso-valido.png)
+![Acceso válido](docs/02-acceso-valido.png)
 
-**Token expirado / inválido (401 expirado · 403 inválido):**
+**Token expirado (401):**
 
-![Token expirado](docs/03-postman-token-expirado.png)
+![Token expirado](docs/03-token-expirado.png)
 
 ---
 
@@ -120,10 +119,10 @@ Controller ──depende de──▶ TransactionService ──depende de──�
 
 ### Evidencia Sentry
 
-**Error operacional 500 con Tags de usuario capturados del JWT:**
+**Error operacional 500 con Tags de usuario capturados del JWT** (issue
+`SECUREPAY-FINTECH-2`, tag `affectedUserId: usr_001`):
 
-<!-- Reemplaza por tu captura del panel de Sentry mostrando affectedUserId -->
-![Sentry error operacional](docs/04-sentry-error-500.png)
+![Sentry error operacional](docs/04-sentry-500.png)
 
 ---
 
