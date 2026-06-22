@@ -1,45 +1,39 @@
 const jwt = require('jsonwebtoken');
-const fs = require('fs');
-const path = require('path');
+const config = require('../config/env');
 
 /**
- * Genera un Token JWT firmado con clave privada asimétrica (RS256).
- * 
- * TODO (Estudiante):
- * 1. Cargar el contenido de la clave privada 'private.pem' desde la raíz usando fs.readFileSync.
- * 2. Utilizar jwt.sign para firmar el payload (user).
- * 3. Configurar el algoritmo RS256 en la sección de opciones ({ algorithm: 'RS256', expiresIn: '1h' }).
- * 
- * @param {Object} user - Objeto con la información del usuario a firmar.
- * @returns {string} JWT Token firmado.
+ * Servicio de autenticación stateless asimétrica (RS256).
+ *
+ * Firma con la llave PRIVADA y verifica con la llave PÚBLICA. Las llaves se
+ * cargan una sola vez en config/env.js (sin rutas fijas incrustadas aquí),
+ * permitiendo que cualquier microservicio verifique de forma autónoma con la
+ * llave pública sin compartir secretos.
+ */
+
+/**
+ * Genera un Token JWT firmado con la clave privada (RS256).
+ * Claims seguros: sub, name y exp (expira en 2 minutos).
+ * @param {Object} user - { id, name }
+ * @returns {string} JWT firmado.
  */
 function signToken(user) {
-  // TODO (Estudiante): Implementar la carga de 'private.pem' y la firma con algoritmo RS256
-  // Ejemplo:
-  // const privateKey = fs.readFileSync(path.join(__dirname, '../../private.pem'), 'utf8');
-  // return jwt.sign(user, privateKey, { algorithm: 'RS256', expiresIn: '1h' });
-  
-  throw new Error('Función signToken(user) no implementada. TODO (Estudiante).');
+  const claims = {
+    sub: user.id,
+    name: user.name,
+    // Expiración explícita a 2 minutos (120s) desde la emisión.
+    exp: Math.floor(Date.now() / 1000) + 120
+  };
+
+  return jwt.sign(claims, config.privateKey, { algorithm: 'RS256' });
 }
 
 /**
- * Verifica un Token JWT utilizando la clave pública asimétrica (RS256).
- * 
- * TODO (Estudiante):
- * 1. Cargar el contenido de la clave pública 'public.pem' desde la raíz usando fs.readFileSync.
- * 2. Utilizar jwt.verify para validar y decodificar el token.
- * 3. Configurar y forzar el algoritmo RS256 en las opciones ({ algorithms: ['RS256'] }).
- * 
- * @param {string} token - Token JWT a verificar.
- * @returns {Object} Payload decodificado si es válido.
+ * Verifica un Token JWT con la clave pública, forzando RS256.
+ * @param {string} token
+ * @returns {Object} Payload decodificado si es válido (lanza si no).
  */
 function verifyToken(token) {
-  // TODO (Estudiante): Implementar la carga de 'public.pem' y verificación con algoritmo RS256
-  // Ejemplo:
-  // const publicKey = fs.readFileSync(path.join(__dirname, '../../public.pem'), 'utf8');
-  // return jwt.verify(token, publicKey, { algorithms: ['RS256'] });
-
-  throw new Error('Función verifyToken(token) no implementada. TODO (Estudiante).');
+  return jwt.verify(token, config.publicKey, { algorithms: ['RS256'] });
 }
 
 module.exports = {

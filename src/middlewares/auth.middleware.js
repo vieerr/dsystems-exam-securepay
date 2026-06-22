@@ -32,22 +32,18 @@ function authMiddleware(req, res, next) {
   const token = parts[1];
 
   try {
-    // TODO (Estudiante):
-    // 1. Invocar jwtService.verifyToken(token).
-    // 2. Adjuntar el payload de usuario a la petición, ej. req.user = decodedToken.
-    // 3. Quitar o comentar la siguiente línea temporal de prueba y habilitar next() bajo validación exitosa.
-
-    console.log(`[AUTH MIDDLEWARE] Token extraído para validar: ${token.substring(0, 15)}...`);
-    
-    // NOTA TEMPORAL: Por ahora el middleware deja pasar la petición sin validar para evitar bloqueos iniciales,
-    // pero el estudiante debe implementar la validación criptográfica correspondiente.
-    next();
+    // Verificación autónoma con la llave PÚBLICA (RS256). Cada microservicio
+    // (Alpha/Beta) valida por sí mismo sin contactar al emisor.
+    req.user = jwtService.verifyToken(token);
+    return next();
   } catch (error) {
-    // TODO (Estudiante): Retornar una respuesta adecuada según el tipo de error (ej: Expirado o Inválido)
-    return res.status(401).json({
-      error: 'Token inválido o expirado',
-      message: error.message
-    });
+    // ERRORES LÓGICOS (flujo de seguridad esperado): token expirado o
+    // malformado. Se responden 401/403 de forma controlada y NO se relanzan,
+    // por lo que NUNCA llegan al manejador de Sentry (no son crashes 500).
+    if (error.name === 'TokenExpiredError') {
+      return res.status(401).json({ error: 'Token expirado', message: error.message });
+    }
+    return res.status(403).json({ error: 'Token inválido', message: error.message });
   }
 }
 
